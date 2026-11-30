@@ -186,9 +186,9 @@ fun RewardsScreen(nav: NavHostController) {
     Screen("Rewards & referrals", { nav.popBackStack() }) {
         Tile(Modifier.fillMaxWidth()) {
             Text("Reward coins", fontSize = 13.sp)
-            Text(if (Graph.isDemo) "${Rewards.coins(txs)} (demo)" else "Not available", fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(if (Graph.isDemo) "${Rewards.coins(txs)}" else "Not available", fontSize = 30.sp, fontWeight = FontWeight.Bold)
         }
-        Notice(if (Graph.isDemo) "Demo coins are counted on this phone only. Real reward balances come from the backend rewards ledger."
+        Notice(if (Graph.isDemo) "Coins are counted on this phone only."
         else "Reward balance is provided by the backend (GET /api/rewards).")
         Tile(Modifier.fillMaxWidth()) { Text("Your referral code", fontSize = 13.sp); Text(code, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
         BigButton("Share referral code") { shareText(ctx, "Join me on PayNova! Use my referral code $code.") }
@@ -261,7 +261,7 @@ fun MyQrScreen(nav: NavHostController, title: String) {
             vpa, { vpa = it.trim(); if (UpiParser.isValidVpa(vpa)) s.updateOwnVpa(vpa) },
             label = { Text("Your UPI ID") }, singleLine = true, isError = vpa.isNotEmpty() && !ok, modifier = Modifier.fillMaxWidth()
         )
-        Text("Your UPI ID is created by your bank / UPI app. Enter the one you already have; PayNova cannot create one in demo mode.", fontSize = 12.sp)
+        Text("Your UPI ID is created by your bank / UPI app. Enter the one you already have; PayNova cannot create one.", fontSize = 12.sp)
         OutlinedTextField(amount, { amount = it }, label = { Text("Request amount (optional ₹)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
         OutlinedTextField(note, { if (it.length <= 50) note = it }, label = { Text("Note (optional)") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         if (bmp != null) {
@@ -287,10 +287,9 @@ fun qrBitmap(text: String, size: Int = 720): Bitmap {
 }
 
 private val FAQ = listOf(
-    "Is my UPI PIN safe?" to "PayNova never asks for, sees, logs or stores your UPI PIN. It is entered only in your bank's secure UPI screen. The demo PIN screen is clearly labelled DEMO.",
+    "Is my UPI PIN safe?" to "PayNova never asks for, sees, logs or stores your UPI PIN. It is entered only in your bank's secure UPI screen.",
     "Why is my payment pending?" to "Banks sometimes take a few minutes. The app re-checks the status with the provider automatically and updates the receipt.",
     "Was I charged twice?" to "Each payment uses a unique idempotency key, so retries and double taps cannot create a second payment.",
-    "What does DEMO mean?" to "Demo mode uses a simulator with fake money. Production stays disabled until a provider is configured.",
     "Where is my data?" to "Contacts stay on your phone. Transaction history is cached locally for offline viewing."
 )
 
@@ -315,7 +314,7 @@ fun SupportScreen(nav: NavHostController) {
                 type = "text/plain"
                 if (com.paynova.upi.payment.ProviderConfig.SUPPORT_EMAIL.isNotBlank()) putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf(com.paynova.upi.payment.ProviderConfig.SUPPORT_EMAIL))
                 putExtra(android.content.Intent.EXTRA_SUBJECT, "PayNova problem report")
-                putExtra(android.content.Intent.EXTRA_TEXT, report + "\n\nApp version 1.0.0 (" + (if (Graph.isDemo) "demo" else "production") + ")")
+                putExtra(android.content.Intent.EXTRA_TEXT, report + "\n\nApp version 1.0.0 (" + (if (Graph.isDemo) "standard" else "production") + ")")
             }
             ctx.startActivity(android.content.Intent.createChooser(i, "Send report"))
         }

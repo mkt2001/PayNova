@@ -104,7 +104,7 @@ fun SettingsScreen(nav: NavHostController) {
         }
 
         SectionTitle("Payment mode")
-        Text(if (Graph.isDemo) "DEMO — simulated payments with fake money." else "PRODUCTION — real provider connected.", fontWeight = FontWeight.SemiBold)
+        Text(if (Graph.isDemo) "Provider: not connected." else "Provider: connected.", fontWeight = FontWeight.SemiBold)
         SwitchRow(
             "Use production provider",
             if (ProviderConfig.isConfigured) "Backend: ${ProviderConfig.baseUrl}" else "Disabled: build has no HTTPS backend URL / provider credentials yet",

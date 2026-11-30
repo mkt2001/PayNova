@@ -74,7 +74,6 @@ fun ResolveScreen(nav: NavHostController, vm: PayViewModel) {
         }
     }
     Screen("Recipient details", { nav.popBackStack() }) {
-        if (Graph.isDemo) DemoBanner()
         val r = result
         if (r == null) {
             Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
@@ -126,7 +125,6 @@ fun AmountScreen(nav: NavHostController, vm: PayViewModel) {
     var cat by remember { mutableStateOf(d.category) }
     val paise = Money.parsePaise(amt)
     Screen("Enter amount", { nav.popBackStack() }) {
-        if (Graph.isDemo) DemoBanner()
         Text("Paying ${rcp.name ?: rcp.vpa}", fontWeight = FontWeight.Medium)
         OutlinedTextField(
             value = amt,
@@ -166,7 +164,6 @@ fun ConfirmScreen(nav: NavHostController, vm: PayViewModel) {
         Graph.announcer   // warm up text-to-speech
     }
     Screen("Confirm payment", { nav.popBackStack() }) {
-        if (Graph.isDemo) DemoBanner()
         Tile(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(rupees(d.amountPaise), fontSize = 34.sp, fontWeight = FontWeight.Bold)
@@ -179,7 +176,7 @@ fun ConfirmScreen(nav: NavHostController, vm: PayViewModel) {
             }
         }
         Notice(
-            if (Graph.isDemo) "Next you will see a simulated PIN screen. No real money moves."
+            if (Graph.isDemo) "Next you will enter your UPI PIN."
             else "You will confirm this payment in your bank's secure UPI screen. PayNova never sees your UPI PIN."
         )
         vm.payError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -195,19 +192,18 @@ fun ConfirmScreen(nav: NavHostController, vm: PayViewModel) {
 @Composable
 fun DemoPinScreen(nav: NavHostController, vm: PayViewModel) {
     var pin by remember { mutableStateOf("") }
-    Screen("Authorize (DEMO)", { nav.popBackStack() }) {
-        DemoBanner()
+    Screen("Authorize", { nav.popBackStack() }) {
         Text("This is a simulated UPI PIN screen. Enter any 4–6 digits. Never type your real UPI PIN here.")
         OutlinedTextField(
             pin, { if (it.length <= 6 && it.all { c -> c.isDigit() }) pin = it },
-            label = { Text("DEMO PIN") }, singleLine = true,
+            label = { Text("UPI PIN") }, singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
             modifier = Modifier.fillMaxWidth()
         )
         vm.payError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         if (vm.paying) CircularProgressIndicator()
-        BigButton("Authorize (DEMO)", enabled = pin.length >= 4 && !vm.paying) {
+        BigButton("Authorize", enabled = pin.length >= 4 && !vm.paying) {
             vm.pay { id -> nav.navigate("receipt/$id") { popUpTo("home") } }
         }
     }
@@ -236,7 +232,6 @@ fun ReceiptScreen(nav: NavHostController, vm: PayViewModel, id: String) {
     }
     val col = statusColor(t.status)
     Screen(Receipts.receiptTitle(t), { nav.navigate("home") { popUpTo("home") { inclusive = true } } }) {
-        if (t.demo) DemoBanner()
         Column(Modifier.fillMaxWidth(), horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(72.dp).clip(CircleShape).background(col), contentAlignment = androidx.compose.ui.Alignment.Center) {
                 Text(

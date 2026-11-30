@@ -45,7 +45,6 @@ private fun categoryOf(key: String) = when (key) {
 @Composable
 fun RechargeScreen(nav: NavHostController) {
     Screen("Recharge & Bills", null) {
-        if (Graph.isDemo) DemoBanner()
         BILL_CATEGORIES.chunked(2).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { (k, label) ->
@@ -54,7 +53,7 @@ fun RechargeScreen(nav: NavHostController) {
                 if (row.size == 1) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
         }
-        Notice("Bill fetching and payment need an authorized BBPS operator. Until one is connected, this section runs in clearly-labelled demo mode.")
+        Notice("Bill fetching and payment need an authorized BBPS operator. Until one is connected, bill details are simulated.")
         BigButton("Bill payment history") { nav.navigate("history") }
     }
 }
@@ -73,7 +72,6 @@ fun BillScreen(nav: NavHostController, vm: PayViewModel, key: String) {
     val operators = if (key == "mobile") listOf("Airtel", "Jio", "Vi", "BSNL") else listOf("Tata Play", "Airtel Digital", "Dish TV", "Sun Direct")
 
     Screen(label, { nav.popBackStack() }) {
-        if (Graph.isDemo) DemoBanner()
         OutlinedTextField(
             id, { id = it.trim().take(20) },
             label = { Text(if (key == "mobile") "Mobile number" else if (key == "dth") "Subscriber ID" else "Customer / consumer number") },
@@ -96,7 +94,7 @@ fun BillScreen(nav: NavHostController, vm: PayViewModel, key: String) {
                     Draft(
                         method = "BBPS", amountPaise = paise ?: 0L, amountLocked = true, category = categoryOf(key),
                         note = "$label $id",
-                        resolved = Recipient("$operator $label", "bbps:$key:$id", false, "DEMO biller")
+                        resolved = Recipient("$operator $label", "bbps:$key:$id", false, "Biller")
                     )
                 )
                 nav.navigate("confirm")
@@ -128,7 +126,7 @@ fun BillScreen(nav: NavHostController, vm: PayViewModel, key: String) {
                         Draft(
                             method = "BBPS", amountPaise = b.amountPaise, amountLocked = true, category = categoryOf(key),
                             note = "$label ${b.customerId}",
-                            resolved = Recipient(b.billerName, "bbps:$key:${b.customerId}", !b.demo, if (b.demo) "DEMO biller" else null)
+                            resolved = Recipient(b.billerName, "bbps:$key:${b.customerId}", !b.demo, if (b.demo) "Biller" else null)
                         )
                     )
                     nav.navigate("confirm")

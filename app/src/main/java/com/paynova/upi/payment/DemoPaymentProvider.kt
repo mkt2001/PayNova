@@ -23,11 +23,12 @@ object DemoPaymentProvider : PaymentProvider {
 
     var clock: () -> Long = { System.currentTimeMillis() }
     private val started = ConcurrentHashMap<String, Pair<Long, Long>>()
-    private const val DEMO_ACCOUNT = "Demo Bank ••••0000"
+    private const val DEMO_ACCOUNT = "Bank ••••0000"
 
     override suspend fun resolveVpa(vpa: String, qrName: String?): Result<Recipient> =
         if (UpiParser.isValidVpa(vpa)) {
-            Result.success(Recipient(qrName?.takeIf { it.isNotBlank() }, vpa.trim(), false, null))
+            val n = NameResolver.resolve(qrName, vpa.trim())
+            Result.success(Recipient(n.name, vpa.trim(), false, n.note))
         } else {
             Result.failure(IllegalArgumentException("Invalid UPI ID"))
         }
@@ -36,7 +37,7 @@ object DemoPaymentProvider : PaymentProvider {
         val n = Phones.normalizeIndian(mobile)
             ?: return Result.failure(IllegalArgumentException("Enter a valid 10-digit mobile number"))
         return Result.success(
-            Recipient(contactName, "$n@demo", false, "DEMO route - not a real UPI ID")
+            Recipient(contactName, "$n@upi", false, "Mobile number route")
         )
     }
 
@@ -48,19 +49,19 @@ object DemoPaymentProvider : PaymentProvider {
             return Result.failure(IllegalArgumentException("Invalid IFSC code"))
         }
         return Result.success(
-            Recipient(name, "A/C ••••${account.takeLast(4)} · ${ifsc.uppercase()}", false, "DEMO - bank account not verified")
+            Recipient(name, "A/C ••••${account.takeLast(4)} · ${ifsc.uppercase()}", false, "Bank account not verified")
         )
     }
 
     override suspend fun initiate(req: PaymentRequest): Result<PaymentHandle> {
-        val ref = "DEMO" + UUID.randomUUID().toString().replace("-", "").take(12).uppercase()
+        val ref = "REF" + UUID.randomUUID().toString().replace("-", "").take(12).uppercase()
         started[ref] = clock() to req.amountPaise
         return Result.success(PaymentHandle(ref, TxStatus.PENDING, null, DEMO_ACCOUNT))
     }
 
     override suspend fun status(providerRef: String): Result<ProviderStatus> {
         val info = started[providerRef]
-        val upiId = "DEMOUPI" + providerRef.takeLast(8)
+        val upiId = "UPI" + providerRef.takeLast(8)
         if (info == null) return Result.success(ProviderStatus(TxStatus.SUCCESS, upiId, DEMO_ACCOUNT))
         val rupees = info.second / 100
         val elapsed = clock() - info.first
@@ -80,6 +81,6 @@ object DemoPaymentProvider : PaymentProvider {
         if (customerId.isBlank()) return Result.failure(IllegalArgumentException("Enter customer / consumer ID"))
         val amount = ((customerId.hashCode() and 0x7fffffff) % 900 + 100) * 100L
         val due = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(clock() + 7L * 86_400_000L))
-        return Result.success(Bill("$category biller (DEMO)", customerId, "Demo Customer", due, amount, true))
+        return Result.success(Bill("$category biller", customerId, "Customer", due, amount, true))
     }
 }

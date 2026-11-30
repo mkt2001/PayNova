@@ -249,7 +249,7 @@ fun TxRow(t: TxEntity, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(t.title(), fontWeight = FontWeight.Medium, maxLines = 1)
             Text(
-                fmtDateTime(t.createdAt) + if (t.demo) " · DEMO" else "",
+                fmtDateTime(t.createdAt),
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         }

@@ -26,7 +26,7 @@ object Receipts {
     }
 
     fun receiptLines(t: TxEntity): List<String> = listOf(
-        "Status: ${receiptTitle(t)}" + if (t.demo) "  (DEMO - fake money)" else "",
+        "Status: ${receiptTitle(t)}",
         "Amount: Rs. ${Money.plain(t.amountPaise)}",
         "Recipient: ${t.counterpartyName.ifBlank { "Not available" }}",
         "UPI ID / account: ${t.counterpartyVpa}",

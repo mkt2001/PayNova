@@ -265,13 +265,12 @@ fun PayBankScreen(nav: NavHostController, vm: PayViewModel) {
 @Composable
 fun BalanceScreen(nav: NavHostController) {
     Screen("Check Bank Balance", { nav.popBackStack() }) {
-        if (Graph.isDemo) DemoBanner()
         Notice(
             "Your real bank balance is shown only inside your bank's secure UPI screen, after you enter your UPI PIN there. " +
                 "PayNova never sees or stores your UPI PIN or balance."
         )
         Text(
-            if (Graph.isDemo) "Balance check needs a connected UPI provider. In demo mode there is no real bank account to query."
+            if (Graph.isDemo) "Balance check needs a connected UPI provider. No bank account is linked to query."
             else "Balance check is handed off to the connected provider.",
             fontSize = 14.sp
         )

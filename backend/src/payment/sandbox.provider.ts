@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { createHmac, randomUUID, timingSafeEqual } from 'crypto';
+import { lookupVpaName } from './name-lookup';
 import { InitiateInput, PspProvider, PspStatus } from './psp.provider';
 
 /** Simulator. Same rules as the Android demo provider. NEVER moves real money. */
@@ -10,7 +11,11 @@ export class SandboxProvider extends PspProvider {
   static secret = process.env.PSP_WEBHOOK_SECRET || 'sandbox-secret';
 
   async resolve(kind: any, value: string, _ifsc?: string, name?: string) {
-    return { name, vpa: kind === 'VPA' ? value : `${value}@sandbox`, verified: false, merchantInfo: 'SANDBOX - not verified' };
+    const vpa = kind === 'VPA' ? value : `${value}@sandbox`;
+    // Real name lookup works even in sandbox (payments stay simulated) when NAME_LOOKUP_* is set.
+    const real = kind === 'VPA' ? await lookupVpaName(value) : undefined;
+    if (real) return { name: real, vpa, verified: true, merchantInfo: 'Name verified with bank (via PSP). Payment is simulated.' };
+    return { name, vpa, verified: false, merchantInfo: 'SANDBOX - not verified' };
   }
   async initiate(i: InitiateInput) {
     const providerRef = 'SBX' + randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase();
